@@ -48,6 +48,7 @@ export default defineConfig({
         collapsed: false,
         items: [
           { text: 'Commands', link: '/cli/commands' },
+          { text: 'Recording Workflow', link: '/cli/recordings' },
           { text: 'Environment Variables', link: '/cli/environment' },
           { text: 'Auto-Record', link: '/cli/auto-record' }
         ]

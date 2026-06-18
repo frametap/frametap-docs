@@ -142,6 +142,67 @@ frametap recording stop
 
 Use this for recordings started with `frametap recording start` without `--duration`.
 
+### `frametap recording list`
+
+List recordings created by the currently enrolled runner.
+
+```bash
+frametap recording list [flags]
+```
+
+**Flags:**
+- `--since <value>` - Show recordings created since a relative duration (`30m`, `12h`, `1d`, `1w`) or absolute date (`YYYY-MM-DD`). Default: start of today in local time.
+- `--limit <n>` - Maximum number of recordings to return.
+- `--json` - Print stable JSON output for scripts and agents.
+
+**Examples:**
+```bash
+# Today's recordings from this runner
+frametap recording list
+
+# Last 3 days
+frametap recording list --since 3d
+
+# Script-friendly output
+frametap recording list --since 1d --limit 20 --json
+```
+
+Table output includes `ID`, `NAME`, `STATUS`, `SIZE`, and `CREATED`. Use the `ID` with `frametap recording download <document-id>`.
+
+::: tip No API key needed
+`recording list` uses the stored runner token from `frametap up`. It does not require `FRAMETAP_API_KEY` or an organization ID, and it works even when the daemon is stopped with `frametap down`.
+:::
+
+### `frametap recording download`
+
+Download a recording created by the currently enrolled runner.
+
+```bash
+frametap recording download <document-id> [flags]
+frametap recording download --latest [flags]
+```
+
+**Flags:**
+- `--path <dir>` - Existing writable directory to write the MP4. Default: current directory.
+- `--latest` - Download the most recent ready recording visible to this runner.
+
+**Examples:**
+```bash
+# Download by document ID from `recording list`
+frametap recording download 42
+
+# Download to an artifacts directory
+mkdir -p /tmp/artifacts
+frametap recording download 42 --path /tmp/artifacts
+
+# Convenience: download the newest ready recording
+frametap recording download --latest --path /tmp/artifacts
+```
+
+The command prints the final file path on success. If the recording belongs to another runner, the CLI exits non-zero with `recording not found`. If the recording still has status `pending`, it exits with `recording is not ready yet`.
+
+See the [Recording CLI Workflow](/cli/recordings) for an end-to-end guide, JSON schema, daemon behavior, and troubleshooting.
+
 ### `frametap screenshot`
 
 Capture a screenshot from the current runner.
@@ -163,7 +224,7 @@ frametap screenshot --name "Before checkout"
 frametap screenshot --display :0 --name "Dashboard state"
 ```
 
-Recording and screenshot commands require the runner daemon to be enrolled and running. Use `frametap status` to confirm the runner is online before starting a job.
+Recording capture and screenshot commands require the runner daemon to be enrolled and running. Use `frametap status` to confirm the runner is online before starting a job. `frametap recording list` and `frametap recording download` only need stored runner credentials and continue to work after `frametap down`.
 
 ## Watch Folder Commands
 
@@ -255,6 +316,7 @@ Output:
 ## Related Pages
 
 - [Install CLI](/installation/cli)
+- [Recording CLI Workflow](/cli/recordings)
 - [Environment Variables](/cli/environment)
 - [Using the App](/overview/app)
 - [Frametap Agent Skill](/llms/skill)

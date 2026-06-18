@@ -40,13 +40,13 @@ Frametap helps you capture and review what actually happened on remote machines:
 ## How it works
 
 ```
-Install runner → Trigger from app, API, or CLI → Review artifacts in the app
+Install runner → Trigger from app, API, or CLI → Review in the app or download artifacts with the CLI
 ```
 
 1. **Install** the Frametap CLI on the machine that should capture or upload files
 2. **Enroll** that machine as a runner
 3. **Trigger** jobs from the app, public API, or CLI
-4. **Review** recordings, screenshots, and uploaded files in Frametap
+4. **Review or download** recordings, screenshots, and uploaded files in Frametap. Recordings created by a runner can also be listed and downloaded from that runner with `frametap recording list` and `frametap recording download`.
 
 ## Use Cases
 
@@ -79,6 +79,11 @@ curl -X POST "https://api.frametap.io/v1/jobs?organizationId=$FRAMETAP_ORG_ID" \
     "stopConditionConfig": {"durationSeconds": 60}
   }'
 
+# Or create and download a recording from the CLI on the runner machine
+frametap recording start --duration 30 --name "Smoke test"
+frametap recording list --since 1h
+frametap recording download --latest --path /tmp/artifacts
+
 # Or watch an artifact folder from the CLI
 frametap watch start --dir /app/artifacts
 ```
@@ -98,6 +103,7 @@ frametap watch start --dir /app/artifacts
 
 ### [CLI Reference](/cli/commands)
 - Commands
+- Recording list/download workflow
 - Environment variables
 - Auto-record mode
 

@@ -33,7 +33,7 @@ Install runner → Enroll runner → Trigger jobs → Review artifacts in app
 1. Install the Frametap CLI/runner on the target machine, container, VM, or sandbox.
 2. Enroll it with a runner enrollment token (`ft_enrollment_...`).
 3. Trigger screenshots, recordings, or watch-folder uploads from the app, public API, or local CLI.
-4. Review recordings, screenshots, and uploaded files in https://frametap.io/app.
+4. Review recordings, screenshots, and uploaded files in https://frametap.io/app, or list/download runner-created recordings from the runner machine with the CLI.
 
 ## Credentials and safety
 
@@ -72,6 +72,27 @@ frametap recording stop
 # Screenshot
 frametap screenshot --display :0 --name "Dashboard state"
 ```
+
+List and download recordings created by the enrolled runner:
+
+```bash
+# Recent recordings for this runner only; default --since is today
+frametap recording list
+frametap recording list --since 1d --limit 20 --json
+
+# Download by document ID from `recording list`
+frametap recording download <document-id>
+frametap recording download <document-id> --path /tmp/artifacts
+
+# Convenience: newest ready recording
+frametap recording download --latest --path /tmp/artifacts
+```
+
+Notes for agents:
+- `recording list` and `recording download` use the stored runner token from `frametap up`; no `FRAMETAP_API_KEY` or org ID is required.
+- They work when the daemon is stopped with `frametap down`; they do not work after `frametap logout` because credentials are cleared.
+- A runner can only list/download recordings it created. Other runner document IDs return `recording not found`.
+- Pending recordings are listed but download returns `recording is not ready yet`; wait and retry.
 
 Watch a folder for artifact uploads:
 
@@ -120,7 +141,7 @@ curl https://api-reference.frametap.io/openapi.json > frametap-openapi.json
 ## Choosing the right workflow
 
 - Use the **app** for manual setup, runner inspection, one-off jobs, stopping running jobs, and reviewing artifacts.
-- Use the **CLI** when already on the runner machine or configuring watch folders/auto-record mode.
+- Use the **CLI** when already on the runner machine, when configuring watch folders/auto-record mode, or when listing/downloading recordings created by that runner.
 - Use the **API** for CI, automation, scheduling, and external integrations.
 - Use **Docker/Selenium** when browser automation runs inside containers and you need video evidence of the session.
 
@@ -128,6 +149,8 @@ curl https://api-reference.frametap.io/openapi.json > frametap-openapi.json
 
 - `frametap status` — confirm daemon and runner state.
 - `frametap displays` — confirm available display IDs before recording/screenshotting.
+- `frametap recording list --since 1d` — find recording document IDs created by this runner.
+- `frametap recording download --latest --path /tmp/artifacts` — download the newest ready runner-created MP4.
 - If enrollment fails, check that the `ft_enrollment_...` token is valid and unexpired.
 - If capture fails, check `ffmpeg` availability or `FRAMETAP_FFMPEG_PATH`.
 - If the CLI cannot connect to the daemon, try `frametap daemon start` and inspect runner logs.

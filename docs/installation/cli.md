@@ -54,6 +54,22 @@ frametap displays
 
 After enrollment, the runner should appear in [Runners](https://frametap.io/app/runners).
 
+### 4. Create and Download a Recording
+
+```bash
+# Create a short recording from the runner machine
+frametap recording start --duration 15 --name "Install smoke test"
+
+# List recordings created by this runner
+frametap recording list --since 1h
+
+# Download the newest ready recording
+mkdir -p /tmp/frametap-artifacts
+frametap recording download --latest --path /tmp/frametap-artifacts
+```
+
+`recording list` and `recording download` use stored runner credentials, so they do not require a user API key or org ID. See the [Recording CLI Workflow](/cli/recordings) for details.
+
 ## Directory Structure
 
 The runner stores its local state in:
@@ -118,5 +134,6 @@ rm -rf ~/.config/frametap
 
 - [Docker setup](/installation/docker)
 - [CLI commands](/cli/commands)
+- [Recording CLI workflow](/cli/recordings)
 - [Environment variables](/cli/environment)
 - [Frametap Agent Skill](/llms/skill)

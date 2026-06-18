@@ -184,11 +184,31 @@ FRAMETAP_HOSTNAME=selenium CI
 
 This records the browser session running inside Selenium and uploads the result back to Frametap.
 
-## Step 4: View the Result
+## Step 4: View or Download the Result
+
+### View in the app
 
 1. Go to [frametap.io/app](https://frametap.io/app)
 2. Navigate to [Recordings](https://frametap.io/app/recordings)
 3. You'll see your recording with timeline view
+
+### Download from the runner machine
+
+If you are still on the runner machine, list and download recordings directly with the CLI:
+
+```bash
+# Find recordings created by this runner
+frametap recording list --since 1d
+
+# Download by document ID
+frametap recording download <document-id>
+
+# Or download the newest ready recording
+mkdir -p /tmp/frametap-artifacts
+frametap recording download --latest --path /tmp/frametap-artifacts
+```
+
+These download commands use the runner token stored by `frametap up`; no user API key or org ID is required. See the [Recording CLI Workflow](/cli/recordings) for details.
 
 ## Next Steps
 
@@ -198,4 +218,5 @@ This records the browser session running inside Selenium and uploads the result 
 - [Integrate with Selenium](/installation/selenium)
 - [Use the app](/overview/app)
 - [Explore CLI commands](/cli/commands)
+- [List and download recordings from the CLI](/cli/recordings)
 - [Open the interactive API reference](https://api-reference.frametap.io/)
