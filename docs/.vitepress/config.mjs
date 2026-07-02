@@ -31,6 +31,7 @@ export default defineConfig({
         items: [
           { text: 'Overview', link: '/overview/' },
           { text: 'Quick Start', link: '/overview/quick-start' },
+          { text: 'Agent-Controlled Capture', link: '/overview/agent-controlled-screen-capture' },
           { text: 'Using the App', link: '/overview/app' }
         ]
       },
