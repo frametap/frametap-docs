@@ -174,7 +174,7 @@ Security properties:
 
 ## Daemon behavior
 
-`recording start`, `recording stop`, and `screenshot` need the daemon because they capture from the local display.
+`recording start`, `recording stop`, `recording status`, `recording abort`, and `screenshot` need the daemon because they capture from the local display (or manage local capture state).
 
 `recording list` and `recording download` are direct HTTPS API calls with stored runner credentials, so they work after:
 
@@ -225,6 +225,24 @@ The recording exists, but the MP4 has not finished uploading/processing. Wait an
 frametap recording list --since 1h
 frametap recording download <document-id>
 ```
+
+### `runner busy` / `no active recording exists` (wedged state)
+
+The daemon can enter a wedged state where `frametap recording start` returns `runner busy`, but `frametap recording stop` returns `no active recording exists`. This happens when a recording process died without signaling completion, leaving stale local recording state.
+
+Inspect both the local and backend views:
+
+```bash
+frametap recording status
+```
+
+If the local and backend views disagree (for example, the backend holds a stale running job but the local daemon is idle), recover without restarting or re-enrolling the daemon:
+
+```bash
+frametap recording abort
+```
+
+`abort` clears the local capture slot, terminates any lingering capture process, and cancels the active recording job on the backend. After abort, you can start a new recording immediately.
 
 ### `download path does not exist` or `download path is not writable`
 

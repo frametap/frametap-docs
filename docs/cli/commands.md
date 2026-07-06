@@ -117,6 +117,10 @@ frametap recording start [flags]
 - `--display <id>` - Display ID from `frametap displays`
 - `--duration <seconds>` - Recording duration in seconds; automatically stops when the duration is reached
 - `--name <name>` - Optional job name
+- `--wait` - Wait until the daemon confirms recording start or returns an error (default)
+- `--no-wait` - Return after the recording start request is accepted, without waiting for confirmation
+
+`--wait` and `--no-wait` cannot be used together.
 
 **Examples:**
 ```bash
@@ -141,6 +145,33 @@ frametap recording stop
 ```
 
 Use this for recordings started with `frametap recording start` without `--duration`.
+
+### `frametap recording status`
+
+Show local and backend recording state for the current runner.
+
+```bash
+frametap recording status
+```
+
+Output is JSON with two sections:
+
+- `local` - daemon recording state: `active`, `jobId`, `displayId`, `processState`, `staleLock`, and related metadata.
+- `backend` - the API's view of the runner's active recording, fetched via `GET /v1/runners/me/recordings/current`.
+
+Use this to diagnose a wedged state where `recording start` reports `runner busy` but `recording stop` reports `no active recording exists`. If the local and backend views disagree, run `frametap recording abort` to recover.
+
+### `frametap recording abort`
+
+Force-clean local recording state and cancel any active recording on the current runner.
+
+```bash
+frametap recording abort
+```
+
+This clears the local capture slot (terminating any lingering capture process) and cancels the active recording job on the backend. Use it to recover from a wedged `runner busy` / `no active recording exists` state without restarting or re-enrolling the daemon (`frametap down` + `frametap up`).
+
+The daemon must be running (verify with `frametap status`). After abort, you can start a new recording immediately.
 
 ### `frametap recording list`
 
@@ -224,7 +255,7 @@ frametap screenshot --name "Before checkout"
 frametap screenshot --display :0 --name "Dashboard state"
 ```
 
-Recording capture and screenshot commands require the runner daemon to be enrolled and running. Use `frametap status` to confirm the runner is online before starting a job. `frametap recording list` and `frametap recording download` only need stored runner credentials and continue to work after `frametap down`.
+Recording capture and screenshot commands require the runner daemon to be enrolled and running. Use `frametap status` to confirm the runner is online before starting a job. `recording status` and `recording abort` also require the daemon. `frametap recording list` and `frametap recording download` only need stored runner credentials and continue to work after `frametap down`.
 
 ## Watch Folder Commands
 
